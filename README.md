@@ -34,7 +34,7 @@ source venv/bin/activate
 
 Windows:
 
-```
+```bash
 venv\Scripts\activate
 ```
 
@@ -55,4 +55,46 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 ```python
 from chatbot import ask, all_answers
 from agent import run_agent
+```
+
+## Day 12: SQL Data Quality and Python Basics
+
+### SQL Data Quality
+
+`sql/data-quality.sql` contains SQL queries to identify data-quality issues in the shop database, including:
+
+- Orders referencing non-existent customers.
+- Duplicate customer email addresses.
+- Order items with invalid quantities.
+- Products with negative stock.
+- Orders without associated order items.
+
+It also includes a stretch query to identify orders whose recorded totals do not match the calculated sum of their items.
+
+### Python Basics
+
+The `python_basics/` folder contains practice scripts covering:
+
+- `dictionaries.py`: Creating dictionaries, accessing values, and using dictionary methods.
+- `functions.py`: Defining and calling functions.
+- `conditionals.py`: Using `if`, `elif`, and `else` statements.
+
+### Python Profile Validator
+
+`src/profile_validator.py` recreates the Week 2 TypeScript profile validator in Python.
+
+It uses dictionaries and the `.get()` method to safely retrieve notification settings. It handles users with missing settings or missing notification preferences by returning `False`.
+
+To run the validator from the repository root:
+
+```bash
+python src/profile_validator.py
+```
+
+Expected output:
+
+```text
+TestUser1 True
+TestUser2 False
+TestUser3 False
 ```
