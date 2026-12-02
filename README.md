@@ -1,3 +1,4 @@
+
 # QA Bootcamp: Week 3 starter
 
 This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.
@@ -98,3 +99,49 @@ TestUser1 True
 TestUser2 False
 TestUser3 False
 ```
+
+## Day 13: Pytest, API Testing and Database Validation
+
+### Running the Tests
+
+Activate the virtual environment, install the project dependencies, and run the full test suite:
+
+```bash
+python -m pytest -v
+```
+
+To run individual test files:
+
+```bash
+python -m pytest tests/test_profile_validator.py -v
+python -m pytest tests/test_api.py -v
+python -m pytest tests/test_cart.py -v
+python -m pytest tests/test_shop_data.py -v
+```
+
+### Test Coverage
+
+| Test file | Coverage |
+|---|---|
+| `test_profile_validator.py` | Parametrized tests for notification settings, including missing and `None` settings. |
+| `test_api.py` | Products API response status, product count, and product details. |
+| `test_cart.py` | Adding products to a cart and rejecting requests with missing quantity. |
+| `test_shop_data.py` | Database checks for orders referencing existing customers and duplicate customer emails. |
+| `test_main.py` | Python testing tutorial exercises. |
+| `test_setup.py` | Checks that the Python testing environment is ready. |
+
+### Fixtures
+
+`tests/conftest.py` contains reusable pytest fixtures:
+
+- `cart`: Creates a shopping cart before a test and deletes it afterwards, including when a test fails.
+- `db`: Opens `data/shop.db` in read-only mode and closes the connection after the test.
+
+### Expected Data-Quality Findings
+
+The two tests in `test_shop_data.py` may fail because the existing database contains data-quality violations:
+
+- Three orders reference customer IDs that do not exist.
+- Two customer email addresses are duplicated.
+
+These failures are intentional findings from the validation rules. They indicate existing database data problems rather than incorrect test assertions.

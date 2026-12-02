@@ -1,3 +1,4 @@
+
 -- Rule 1: Every order must belong to an existing customer
 SELECT o.*
 FROM orders o
@@ -25,6 +26,12 @@ FROM products
 WHERE stock < 0;
 
 
+-- Rule 4 verification: All products should have non-negative stock
+SELECT id, name, stock
+FROM products
+WHERE stock >= 0;
+
+
 -- Rule 5: Every order must have at least one item
 SELECT o.*
 FROM orders o
@@ -32,14 +39,14 @@ LEFT JOIN order_items oi ON oi.order_id = o.id
 WHERE oi.id IS NULL;
 
 
-
-
 -- Stretch: Every order total should equal the sum of its item totals
 SELECT
     o.id AS order_id,
     o.total AS recorded_total,
-    SUM(oi.quantity * oi.unit_price) AS calculated_total
+    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS calculated_total
 FROM orders o
-JOIN order_items oi ON oi.order_id = o.id
+LEFT JOIN order_items oi ON oi.order_id = o.id
 GROUP BY o.id, o.total
-HAVING ABS(o.total - SUM(oi.quantity * oi.unit_price)) > 0.01;
+HAVING ABS(
+    o.total - COALESCE(SUM(oi.quantity * oi.unit_price), 0)
+) > 0.01;
