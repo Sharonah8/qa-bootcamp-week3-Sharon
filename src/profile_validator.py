@@ -17,8 +17,13 @@ test_user3 = {
     "settings": {}
 }
 
+
 def is_notified(user):
-    settings = user.get("settings", {})
+    settings = user.get("settings")
+
+    if settings is None:
+        settings = {}
+
     return settings.get("notifications", False)
 
 users = [test_user1, test_user2, test_user3]
