@@ -11,7 +11,8 @@ This is your starting point for Week 3. Create your own copy with **Use this tem
 | `sql/` | Your SQL queries go here. |
 | `python_basics/` | Your Python practice scripts go here. |
 | `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
-| `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `tests/` | Your pytest regression tests. |
+| `experiments/` | Experimental tests and evaluation scripts. |
 
 ## You need
 
@@ -47,11 +48,19 @@ pip install -r requirements.txt
 
 ## Run the tests
 
+Run the regression tests in `tests/`:
+
 ```bash
 pytest
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Run the Day 14 chatbot evaluation experiments:
+
+```bash
+pytest experiments/
+```
+
+Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
 
 ```python
 from chatbot import ask, all_answers
@@ -145,3 +154,36 @@ The two tests in `test_shop_data.py` may fail because the existing database cont
 - Two customer email addresses are duplicated.
 
 These failures are intentional findings from the validation rules. They indicate existing database data problems rather than incorrect test assertions.
+
+## Day 14: Chatbot and AI Agent Evaluation
+
+### Chatbot Evaluation
+
+`experiments/test_chatbot_rules.py` contains rule-based and similarity-based checks for evaluating chatbot responses against the Toolshop returns policy. It also includes repeated testing to assess response reliability.
+
+Some experiment tests intentionally fail because they expose limitations in the evaluation methods, such as rejecting valid paraphrases or accepting incorrect answers.
+
+Run the experiments with:
+
+```bash
+pytest experiments/
+```
+
+### Support Agent Evaluation
+
+`tests/test_agent.py` contains parametrized regression tests for the mock customer-support agent.
+
+The tests check:
+
+- Correct tool selection and tool-call sequence.
+- Correct tool arguments, including refund amounts.
+- Correct order statuses after each request.
+- Compliance with maximum tool-call limits.
+
+Some agent tests intentionally fail because they expose defects in the mock agent, including inappropriate refunds or cancellations and incorrect tool arguments. These failures are retained as evidence of the defects identified during testing.
+
+Run the agent tests with:
+
+```bash
+python -m pytest tests/test_agent.py -v
+```
