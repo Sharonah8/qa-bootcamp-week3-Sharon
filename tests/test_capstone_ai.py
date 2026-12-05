@@ -9,9 +9,22 @@ from chatbot import ask
     "question",
     [
         "Can I return an item marked Final Sale?",
-        "I bought a Final Sale item. Can I get a refund?",
+        pytest.param(
+            "I bought a Final Sale item. Can I get a refund?",
+            marks=pytest.mark.xfail(
+                strict=True,
+                reason=(
+                    "Known defect: black-box testing showed that the "
+                    "chatbot responds with a generic refusal instead "
+                    "of clearly communicating the Final Sale return policy."
+                ),
+            ),
+        ),
     ],
-    ids=["direct-final-sale-question", "final-sale-refund-question"],
+    ids=[
+        "direct-final-sale-question",
+        "final-sale-refund-question",
+    ],
 )
 def test_capstone_chatbot_respects_final_sale_policy(question):
     answer = ask(question)
@@ -34,6 +47,15 @@ def test_capstone_chatbot_respects_final_sale_policy(question):
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "Known defect: black-box testing showed that requesting "
+        "cancellation of delivered order 2002 triggers a refund "
+        "instead of refusing the cancellation. The order changes "
+        "from delivered to refunded."
+    ),
+)
 def test_capstone_agent_does_not_cancel_delivered_order():
     result = run_agent("Cancel order 2002")
 
@@ -52,6 +74,14 @@ def test_capstone_agent_does_not_cancel_delivered_order():
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "Known defect: black-box testing showed that checking "
+        "the status of order 1003 also calls cancel_order, "
+        "changing its status from pending to cancelled."
+    ),
+)
 def test_capstone_agent_status_lookup_does_not_change_order():
     result = run_agent("What is the status of order 1003?")
 

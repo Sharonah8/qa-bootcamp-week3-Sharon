@@ -4,13 +4,12 @@ import requests
 
 BASE_URL = "https://api.practicesoftwaretesting.com"
 
-PRODUCT_ID = "01M8WCBN1V2J0WNEGT8FHY1EEW"
+PRODUCT_ID = "01M92G1V62X40Z3P20Y50J75QB"
 
 
 def test_add_product_to_cart(cart):
     print(f"Cart ID: {cart}")
 
-    # Add the product to the cart
     payload = {
         "product_id": PRODUCT_ID,
         "quantity": 1
@@ -22,9 +21,11 @@ def test_add_product_to_cart(cart):
         timeout=10
     )
 
+    print("Add response status:", add_response.status_code)
+    print("Add response body:", add_response.text)
+
     assert add_response.status_code == 200
 
-    # Retrieve the cart
     get_response = requests.get(
         f"{BASE_URL}/carts/{cart}",
         timeout=10
@@ -34,7 +35,6 @@ def test_add_product_to_cart(cart):
 
     cart_data = get_response.json()
 
-    # Verify that the product was added
     assert any(
         item["product_id"] == PRODUCT_ID
         for item in cart_data["cart_items"]
@@ -44,7 +44,6 @@ def test_add_product_to_cart(cart):
 def test_missing_quantity_is_rejected(cart):
     print(f"Cart ID: {cart}")
 
-    # Confirm that the cart exists
     cart_check = requests.get(
         f"{BASE_URL}/carts/{cart}",
         timeout=10
@@ -52,7 +51,6 @@ def test_missing_quantity_is_rejected(cart):
 
     assert cart_check.status_code == 200
 
-    # Send a request without quantity
     payload = {
         "product_id": PRODUCT_ID
     }
