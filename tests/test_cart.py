@@ -1,17 +1,58 @@
 
+import pytest
 import requests
 
 
 BASE_URL = "https://api.practicesoftwaretesting.com"
 
-PRODUCT_ID = "01M92G1V62X40Z3P20Y50J75QB"
+
+@pytest.fixture
+def available_product_id():
+    """
+    Dynamically retrieve an in-stock product from the API.
+    Avoids relying on hardcoded product IDs that may become stale.
+    """
+    response = requests.get(
+        f"{BASE_URL}/products",
+        timeout=10
+    )
+
+    assert response.status_code == 200, (
+        f"Could not retrieve products. "
+        f"Status: {response.status_code}, "
+        f"Response: {response.text}"
+    )
+
+    products = response.json().get("data", [])
+
+    available_product = next(
+        (
+            product
+            for product in products
+            if product.get("in_stock") is True and product.get("id")
+        ),
+        None
+    )
+
+    assert available_product is not None, (
+        "No in-stock products with valid IDs were found in the API response."
+    )
+
+    product_id = available_product["id"]
+
+    print(
+        f"Selected product: {available_product['name']} "
+        f"(ID: {product_id})"
+    )
+
+    return product_id
 
 
-def test_add_product_to_cart(cart):
+def test_add_product_to_cart(cart, available_product_id):
     print(f"Cart ID: {cart}")
 
     payload = {
-        "product_id": PRODUCT_ID,
+        "product_id": available_product_id,
         "quantity": 1
     }
 
@@ -36,12 +77,12 @@ def test_add_product_to_cart(cart):
     cart_data = get_response.json()
 
     assert any(
-        item["product_id"] == PRODUCT_ID
+        item["product_id"] == available_product_id
         for item in cart_data["cart_items"]
     )
 
 
-def test_missing_quantity_is_rejected(cart):
+def test_missing_quantity_is_rejected(cart, available_product_id):
     print(f"Cart ID: {cart}")
 
     cart_check = requests.get(
@@ -52,7 +93,7 @@ def test_missing_quantity_is_rejected(cart):
     assert cart_check.status_code == 200
 
     payload = {
-        "product_id": PRODUCT_ID
+        "product_id": available_product_id
     }
 
     response = requests.post(
